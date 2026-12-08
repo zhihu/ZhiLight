@@ -23,7 +23,11 @@ static __global__ void KERNEL_quant_group_32(
         size_t offset = m * 32;
         int i = threadIdx.x;
         float v = inp[offset + i];
-        float abs_max = functions::warpReduceMaxWidthB<float, 32>(fabsf(v));
+#if defined(__HIP_PLATFORM_AMD__) || defined(USE_HIP)
+        float abs_max = functions::warpReduceMaxWidthB<T, 32>(fabsf(v));
+#else
+        float abs_max = functions::warpReduceMaxB<T>(fabsf(v));
+#endif
 
         out[offset + i] = int8_t(nearbyintf(v * 127.0f / abs_max));
         if (threadIdx.x == 0) {
@@ -53,7 +57,11 @@ static __global__ void KERNEL_quant_group_32_v2(
             size_t offset = m * 32;
             int i = threadIdx.x;
             float v = inp[offset + i];
-            float abs_max = functions::warpReduceMaxWidthB<float, 32>(fabsf(v));
+#if defined(__HIP_PLATFORM_AMD__) || defined(USE_HIP)
+            float abs_max = functions::warpReduceMaxWidthB<T, 32>(fabsf(v));
+#else
+            float abs_max = functions::warpReduceMaxB<T>(fabsf(v));
+#endif
 
             out[offset + i] = int8_t(nearbyintf(v * 127.0f / abs_max));
             if (threadIdx.x == 0) {
@@ -264,7 +272,11 @@ static __global__ void KERNEL_dequant_sum_quant_g32(
 //        sum += q * s;
     }
 
-    float abs_max = functions::warpReduceMaxWidthB<float, 32>(fabsf(sum));
+#if defined(__HIP_PLATFORM_AMD__) || defined(USE_HIP)
+    float abs_max = functions::warpReduceMaxWidthB<T, 32>(fabsf(sum));
+#else
+    float abs_max = functions::warpReduceMaxB<T>(fabsf(sum));
+#endif
 
     out_q[offset_i] = int8_t(nearbyintf(sum * 127.0f / abs_max));
 
