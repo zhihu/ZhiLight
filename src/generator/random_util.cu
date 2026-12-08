@@ -24,15 +24,15 @@ template<> struct HipBf16Key<nv_bfloat16> { static constexpr bool value = true; 
 #endif
 
 template<typename KeyT, typename ValueT>
-static inline hipError_t radixSortPairsDescending(
+static inline cudaError_t radixSortPairsDescending(
     void* d_temp, size_t& temp_bytes,
     const KeyT* keys_in, KeyT* keys_out,
     const ValueT* vals_in, ValueT* vals_out,
-    int num_items, int begin_bit, int end_bit, hipStream_t stream) {
+    int num_items, int begin_bit, int end_bit, cudaStream_t stream) {
     if constexpr (HipBf16Key<KeyT>::value) {
         BM_EXCEPTION("top-p sampling with bfloat16 probs is not supported on ROCm/HIP "
                      "(rocPRIM radix sort has no bf16 key codec). Use float/half probs.");
-        return hipSuccess;
+        return cudaSuccess;
     } else {
         return cub::DeviceRadixSort::SortPairsDescending(
             d_temp, temp_bytes, keys_in, keys_out, vals_in, vals_out,
@@ -174,7 +174,7 @@ void random_sampler_gpu(
             values_out.data<scalar_t>(),
             indicies_in.data<int32_t>(),
             indicies_out.data<int32_t>(),
-            n_classes, 0, sizeof(scalar_t) * 8, (hipStream_t) 0);
+            n_classes, 0, sizeof(scalar_t) * 8, (cudaStream_t) 0);
         cub::DeviceScan::InclusiveSum(
             nullptr,
             temp_buffer_size2,
