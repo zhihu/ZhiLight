@@ -50,6 +50,9 @@ DeviceHandles::DeviceHandles(int dev_id, ncclUniqueId uniqueID, int tp_rank, int
     BM_CUDART_ASSERT(cudaStreamCreate(&stream));
     BM_CUBLAS_ASSERT(cublasCreate(&cublas_handle));
     BM_CUBLAS_ASSERT(cublasSetStream(cublas_handle, stream));
+#if defined(USE_HIP)
+    BM_CUBLAS_ASSERT(hipblasLtCreate(&cublaslt_handle));
+#endif
 //    ncclConfig_t nccl_config = NCCL_CONFIG_INITIALIZER;
 //    nccl_config.blocking = 0;
 //    BM_NCCL_ASSERT(ncclCommInitRankConfig(&comm, world_size, uniqueID, rank, &nccl_config));
@@ -86,6 +89,9 @@ DeviceHandles::DeviceHandles(int dev_id, ncclUniqueId uniqueID, int tp_rank, int
 DeviceHandles::~DeviceHandles() {
     DeviceGuard guard(dev_id);
     try {
+#if defined(USE_HIP)
+        BM_CUBLAS_ASSERT(hipblasLtDestroy(cublaslt_handle));
+#endif
         BM_CUBLAS_ASSERT(cublasDestroy(cublas_handle));
         BM_CUDART_ASSERT(cudaStreamDestroy(stream));
         if (tp_size > 1) {

@@ -392,10 +392,14 @@ cublasHandle_t ContextImpl::cublas_handle() {
 }
 
 cublasLtHandle_t ContextImpl::current_cublas_handle() {
+#if defined(USE_HIP)
+    return cur_dev_handle()->cublaslt_handle;
+#else
     // https://docs.nvidia.com/cuda/cublas/index.html#cublaslthandle-t
     // cuBLAS handle (cublasHandle_t) encapsulates a cuBLASLt handle.
     // Any valid cublasHandle_t can be used in place of cublasLtHandle_t with a simple cast.
     return (cublasLtHandle_t) cur_dev_handle()->cublas_handle;
+#endif
 }
 
 Memory ContextImpl::alloc(size_t nbytes, size_t round_up_bytes) {
