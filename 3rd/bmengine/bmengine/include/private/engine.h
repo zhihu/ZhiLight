@@ -21,6 +21,11 @@ public:
     int dev_id;
     cudaStream_t stream;
     cublasHandle_t cublas_handle;
+#if defined(USE_HIP)
+    // A hipBLAS handle wraps a rocBLAS handle, not a hipBLASLt one, so unlike
+    // cuBLAS it cannot be cast to the Lt handle type.
+    cublasLtHandle_t cublaslt_handle;
+#endif
     ncclComm_t comm;
 
     // the following four parameters determine the weights range of the model
