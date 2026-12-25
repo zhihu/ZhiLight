@@ -53,7 +53,7 @@ at::ScalarType bmengine_to_aten_scalertype(DataType dtype) {
 }
 
 // Create a tensor reference to pytorch tensor's underlying data.
-// No data coping happens.
+// No data copying happens.
 const Tensor aten_to_tensor(const Context& ctx, const at::Tensor& at_tensor) {
     if (at_tensor.numel() == 0) {
         return Tensor();
@@ -68,7 +68,7 @@ const Tensor aten_to_tensor(const Context& ctx, const at::Tensor& at_tensor) {
     } else {
         BM_ASSERT(
             at_tensor.is_cuda() && at_tensor.get_device() == ctx.active_device(),
-            "tensor device miss match.");
+            "tensor device mismatch.");
 
         const auto tensor = Tensor::from_external(
             sizes, dtype, at_tensor.data_ptr(), at_tensor.nbytes(), ctx.active_device());
