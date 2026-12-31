@@ -14,7 +14,7 @@ using bmengine::core::DataType;
 using bmengine::core::Tensor;
 
 // Create a tensor reference to numpy array's underlying data.
-// No data coping happens if copy==false.
+// No data copying happens if copy==false.
 Tensor numpy_to_tensor(const std::string& name, const py::array& arr, bool copy) {
     py::format_descriptor<float>::format();
     py::buffer_info buf = arr.request();
@@ -87,7 +87,7 @@ void load_state_dict(
                 auto buf = p->second.request();
                 BM_ASSERT(
                     it.second->ndim() == buf.ndim,
-                    it.first + " ndim miss match: " + std::to_string(it.second->ndim())
+                    it.first + " ndim mismatch: " + std::to_string(it.second->ndim())
                         + " != " + std::to_string(buf.ndim));
                 for (int i = 0; i < it.second->ndim(); ++i) {
                     std::stringstream ss;
@@ -100,10 +100,10 @@ void load_state_dict(
                 }
                 BM_ASSERT(
                     it.second->nbytes() == (buf.size * buf.itemsize),
-                    it.first + " size miss match: " + std::to_string(it.second->nbytes())
+                    it.first + " size mismatch: " + std::to_string(it.second->nbytes())
                         + " != " + std::to_string(buf.size * buf.itemsize));
                 // TODO add dtype check with numpy.
-                // BM_ASSERT(py::dtype == p->second.dtype().num(), it.first + " dtype miss match" +
+                // BM_ASSERT(py::dtype == p->second.dtype().num(), it.first + " dtype mismatch" +
                 // std::string(get_data_type_name(it.second->dtype())) + p->second.dtype().char_());
                 ctx.init_parameter(it.first, it.second);
                 it.second->from_buffer(buf.ptr);
